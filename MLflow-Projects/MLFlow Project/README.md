@@ -1,4 +1,42 @@
-## MLFLOW PROJECT
+# Bank churn detection as an MLflow Project
+
+> Predict which bank customers will leave, track every experiment in MLflow, and serve the best model as a REST API.
+
+## Overview
+
+The project trains classifiers on a bank customer dataset (`dataset.csv`, target `Exited`) and logs every run to MLflow. It is packaged as an MLflow Project with a conda environment (`conda.yaml`), so anyone can reproduce a run with one command. There are three entry points, one script per model.
+
+## Goal
+
+Find customers likely to churn and keep the whole workflow reproducible: parameters, metrics, models and environment are all recorded by MLflow.
+
+## Data
+
+`dataset.csv` (a bank customer churn table; not stored in this folder). The scripts drop `RowNumber`, `CustomerId` and `Surname`, remove rows with `Age` above 80, and predict `Exited`.
+
+## Approach
+
+- Preprocessing pipeline with imputation, `StandardScaler`, one-hot encoding and a `DataFrameSelector` (`sklearn-features`).
+- SMOTE (imbalanced-learn) to handle class imbalance, so each model is logged with and without it.
+- Three entry points: `forest_script.py` (Random Forest), `logistic_script.py` (Logistic Regression) and `xgboost_script.py` (XGBoost), with command-line parameters.
+- Metrics such as F1, accuracy and ROC/AUC, plus plots, logged to MLflow; models are logged as artifacts.
+- `predict.ipynb` loads a logged model with `mlflow.pyfunc` and predicts on new rows.
+- `mlflow-e2e-evaluation.ipynb` shows `mlflow.evaluate` on a retrieval task: it compares embedding functions on a small question set built from the MLflow documentation.
+
+## Tech stack
+
+Python 3.11, MLflow 2.11, scikit-learn, XGBoost, imbalanced-learn, Pandas, Seaborn (see `conda.yaml` and `requirements.txt`)
+
+## Files
+
+- `forest_script.py`, `logistic_script.py`, `xgboost_script.py`: one training script per model
+- `utils.py`: shared helpers
+- `conda.yaml`: environment used by `mlflow run`
+- `predict.ipynb`: load a logged model and predict
+- `mlflow-e2e-evaluation.ipynb`: evaluation with `mlflow.evaluate`
+
+## Commands
+
 ``` bash
 # Get conda channels
 conda config --show channels
@@ -118,3 +156,7 @@ Invoke-RestMethod -Uri "http://localhost:8000/invocations" -Method Post -Headers
 ```
 
 ```
+
+---
+
+Part of [MLOPS-Projects](https://github.com/ahmedashraf792002/MLOPS-Projects) by Ahmed Ashraf.
